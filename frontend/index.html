@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Text検索比較</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <main id="app">
+      <form id="form">
+        <input id="q" type="search" aria-label="検索語" placeholder="検索したい内容を入力" maxlength="2000" required />
+        <select id="limit" aria-label="表示件数">
+          <option value="5">5件</option>
+          <option value="10" selected>10件</option>
+          <option value="20">20件</option>
+        </select>
+        <select id="weight" aria-label="BM25の重み" title="右列でBM25の順位をどれだけ重視するか">
+          <option value="0.5">BM25 弱 (×0.5)</option>
+          <option value="1" selected>BM25 標準 (×1)</option>
+          <option value="2">BM25 強 (×2)</option>
+          <option value="4">BM25 最強 (×4)</option>
+        </select>
+        <button type="submit">検索</button>
+        <button type="button" id="reindex" class="secondary" title="doc/ の変更を検索対象に反映します">doc/ を再取込</button>
+      </form>
+      <p id="status" role="status"></p>
+      <div id="results" class="columns" hidden></div>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

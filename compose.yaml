@@ -1,0 +1,60 @@
+name: text-search-compare
+
+services:
+  search-api:
+    build:
+      context: .
+      dockerfile: search-api/Dockerfile
+    image: text-search-compare-api
+    ports:
+      - "127.0.0.1:8300:8000"
+    volumes:
+      - ./doc:/doc:ro
+      - db:/data
+      - models:/models
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/api/status')"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 15m   # 初回はモデル取得と全件のベクトル化を待つ
+      start_interval: 2s
+
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:v0.14.3-slim
+    ports:
+      - "127.0.0.1:3100:8080"
+    volumes:
+      - webui:/app/backend/data
+    environment:
+      WEBUI_AUTH: "False"             # localhost 限定の検証用なのでログインを省く
+      WEBUI_NAME: "Text検索比較"
+      DEFAULT_LOCALE: "ja-JP"
+      DEFAULT_MODELS: "text_search_compare"
+      ENABLE_OLLAMA_API: "False"
+      ENABLE_OPENAI_API: "False"
+      OFFLINE_MODE: "True"            # 内蔵 RAG は使わないためモデル取得を止める
+      ENABLE_TITLE_GENERATION: "False"
+      ENABLE_TAGS_GENERATION: "False"
+      ENABLE_FOLLOW_UP_GENERATION: "False"
+      ENABLE_AUTOCOMPLETE_GENERATION: "False"
+
+  provision:
+    image: text-search-compare-api
+    pull_policy: never
+    command: ["python", "/openwebui/provision.py"]
+    environment:
+      OPEN_WEBUI_URL: http://open-webui:8080
+    volumes:
+      - ./openwebui:/openwebui:ro
+    depends_on:
+      search-api:
+        condition: service_healthy
+      open-webui:
+        condition: service_healthy
+
+volumes:
+  db:
+  models:
+    name: text-search-compare_models
+  webui:

@@ -1,0 +1,7 @@
+fastapi>=0.115,<1
+uvicorn>=0.34,<1
+sentence-transformers>=5,<6
+sentencepiece
+sqlite-vec>=0.1.6,<0.2
+SudachiPy>=0.6.10,<0.7
+sudachidict-core
